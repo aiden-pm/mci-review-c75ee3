@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아시아매니징 모바일 체크인 개발 리뷰 (#1157 명동 · #1158 제주)</title>
+<style>
+:root{--green:#1d3b33;--green2:#2c5648;--gold:#a88f5c;--goldbg:#f6f1e6;--ink:#1c2321;--mut:#66706c;--line:#e2e5e1;--bg:#f7f8f6;--card:#fff;
+--ok:#1d7a5a;--okbg:#e5f4ee;--chk:#b9770e;--chkbg:#fdf3dc;--dev:#b0413e;--devbg:#fbeaea;
+--fe:#2563a8;--febg:#e8f0fa;--be:#7a4bb0;--bebg:#f1eaf9;--pm:#1d7a5a;--pmbg:#e5f4ee;--ht:#a3640f;--htbg:#fbf0dc;--ct:#b0413e;--ctbg:#fbeaea;--ceo:#444;--ceobg:#ececec}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:var(--green2)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+header.top{background:var(--green);color:#fff;padding:30px 0 26px}
+.eyebrow{color:#d9c9a3;font-size:12.5px;letter-spacing:.08em;font-weight:600}
+header.top h1{margin:6px 0 8px;font-size:27px;line-height:1.3;letter-spacing:-.01em}
+header.top p{margin:0;color:#dbe5e0;font-size:16.5px;max-width:820px}
+header.top p b{color:#fff}
+nav.sticky{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+nav.sticky .wrap{display:flex;gap:2px;overflow-x:auto;white-space:nowrap}
+nav.sticky a{padding:12px 10px;font-size:13px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:2px solid transparent}
+nav.sticky a:hover{color:var(--green);border-color:var(--gold)}
+section{padding:34px 0 4px}
+h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h2 .n{color:var(--gold);font-size:14px;font-weight:700}
+p.lead{margin:0 0 14px;color:var(--mut);font-size:14px}
+h3{font-size:15.5px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+ul.s{margin:0;padding:0;list-style:none}
+ul.s li{padding:7px 0;border-top:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+ul.s li:first-child{border-top:0}
+ul.plain{margin:0;padding-left:18px;font-size:13.5px}
+ul.plain li{margin:3px 0}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 7px;line-height:1.6;white-space:nowrap;flex:0 0 auto}
+.tag.fe{color:var(--fe);background:var(--febg)}.tag.be{color:var(--be);background:var(--bebg)}.tag.pm{color:var(--pm);background:var(--pmbg)}
+.tag.ht{color:var(--ht);background:var(--htbg)}.tag.ct{color:var(--ct);background:var(--ctbg)}.tag.ceo{color:var(--ceo);background:var(--ceobg)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.dot.ok{background:var(--ok)}.dot.chk{background:var(--chk)}.dot.dev{background:var(--dev)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+
+/* 1 한눈에 */
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.big .card{border-top:4px solid var(--green);padding:16px 18px 18px}
+.big .k{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.big .v{font-size:19px;font-weight:700;line-height:1.35;margin:4px 0 6px;letter-spacing:-.01em}
+.big .d{font-size:13.5px;color:var(--mut)}
+.big .card.hot{border-top-color:var(--dev)}
+.big .card.go{background:var(--green);border-color:var(--green);color:#fff}
+.big .card.go .d{color:#cfdad5}
+.btn{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:8px;background:var(--gold);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px}
+.out{margin-top:14px;background:var(--goldbg);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:10px 16px;font-size:14px}
+
+/* 2 흐름 */
+.rowlab{font-size:12.5px;font-weight:700;color:var(--green);margin:12px 0 6px}
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.step{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:4px;min-height:118px}
+.step .no{display:flex;align-items:center;gap:5px}
+.step .no b{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-right:2px}
+.step .t{font-weight:700;font-size:13.5px;line-height:1.3}
+.step .x{font-size:12px;color:var(--mut);line-height:1.35;flex:1}
+.step a{font-size:12px;font-weight:600;text-decoration:none}
+.step a:hover{text-decoration:underline}
+.step.hasdev{border-color:#e3b4b2;background:#fffafa}
+.sysd{display:grid;grid-template-columns:1fr 34px 1fr 34px 1.25fr;align-items:center;gap:6px;margin-top:8px}
+.node{border:1.5px solid var(--green);border-radius:10px;padding:10px 12px;text-align:center;font-weight:700;font-size:14px;background:#fff}
+.node small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.node.core{background:var(--green);color:#fff}.node.core small{color:#d9c9a3}
+.node.new{border-color:var(--dev);background:var(--devbg);color:var(--dev)}
+.node.new small{color:var(--dev)}
+.arr{text-align:center;color:var(--mut);font-size:20px}
+.ext{display:grid;gap:8px}
+
+/* 3 */
+.col h3{display:flex;align-items:center;gap:8px}
+.col h3 em{font-style:normal;margin-left:auto;font-size:22px;font-weight:800}
+.col.ok{border-top:4px solid var(--ok)}.col.ok em{color:var(--ok)}
+.col.chk{border-top:4px solid var(--chk)}.col.chk em{color:var(--chk)}
+.col.dev{border-top:4px solid var(--dev)}.col.dev em{color:var(--dev)}
+.sub{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* 4 */
+.who h3{display:flex;gap:8px;align-items:center}
+.who h3 small{font-weight:500;color:var(--mut);font-size:12.5px}
+.who ul{margin:0;padding-left:18px;font-size:14px}
+.who li{margin:5px 0}
+
+/* 5 일정 */
+.tl{display:grid;grid-template-columns:repeat(8,1fr);position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 10px 16px}
+.tl:before{content:"";position:absolute;left:6.25%;right:6.25%;top:33px;height:2px;background:#cfd5cf}
+.tl div{position:relative;text-align:center;padding:0 4px;font-size:13px;font-weight:600;line-height:1.35}
+.tl i{display:block;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;font-size:12px;font-weight:700;line-height:24px;margin:0 auto 8px;position:relative}
+.tl .gate i{background:var(--gold);box-shadow:0 0 0 4px var(--goldbg)}
+.tl small{display:block;color:var(--dev);font-weight:700;font-size:12.5px}
+
+/* 6 */
+.decide{counter-reset:d;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.decide li{counter-increment:d;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:11px 14px;display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:600}
+.decide li:before{content:counter(d);flex:0 0 26px;height:26px;border-radius:50%;background:var(--goldbg);color:var(--gold);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.decide li span.q{flex:1}
+.decide li small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+
+/* 7 */
+.ref{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;padding:0;overflow:hidden}
+.ref>div{padding:14px 18px;border-left:1px solid var(--line);font-size:14px}
+.ref>div:first-child{border-left:0}
+.ref b.k{display:block;font-size:12px;color:var(--gold);margin-bottom:3px}
+
+/* 8 */
+details{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:14.5px;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";width:20px;height:20px;border-radius:50%;background:var(--goldbg);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+details[open] summary:before{content:"–"}
+summary small{font-weight:500;color:var(--mut);font-size:12.5px}
+.db{padding:2px 16px 16px;font-size:13.5px}
+.db h4{font-size:13px;margin:12px 0 4px;color:var(--green)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:700;background:#fafbf9}
+tr.grp td{background:#f1f4f0;font-weight:700;color:var(--green);font-size:12.5px;padding:5px 9px}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;color:var(--green);cursor:pointer;font-family:inherit}
+.manual{background:#f1f6fc;border:1px solid #cddcf0;border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:12px}
+code{background:#f0f2ef;border-radius:4px;padding:1px 5px;font-size:12px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+footer{color:var(--mut);font-size:12.5px;padding:26px 0 50px}
+
+@media (max-width:1000px){
+ .steps{grid-template-columns:repeat(4,1fr)}
+ .tl{grid-template-columns:repeat(4,1fr);row-gap:18px}.tl:before{display:none}
+}
+@media (max-width:720px){
+ .wrap{padding:0 16px}
+ header.top h1{font-size:22px}header.top p{font-size:15px}
+ .big,.grid3,.decide,.ref{grid-template-columns:1fr}
+ .ref>div{border-left:0;border-top:1px solid var(--line)}.ref>div:first-child{border-top:0}
+ .steps{grid-template-columns:1fr 1fr}
+ .step{min-height:0}
+ .sysd{grid-template-columns:1fr}.arr{transform:rotate(90deg);line-height:1}
+ .tl{grid-template-columns:1fr;padding:14px 16px;row-gap:0}
+ .tl div{text-align:left;display:flex;gap:10px;align-items:center;padding:7px 0}
+ .tl i{margin:0;flex:0 0 24px}
+ .tl small{display:inline;margin-left:6px}
+ .big .v{font-size:17.5px}
+}
+@media print{
+ nav.sticky,.tools,.btn{display:none}
+ body{background:#fff;font-size:11.5px}
+ header.top{background:#fff;color:#000;padding:0 0 8px;border-bottom:2px solid #000}
+ header.top p,header.top p b,.eyebrow{color:#333}
+ .big .card.go{background:#fff;color:#000;border-color:var(--line)}.big .card.go .d{color:#555}
+ section{padding:14px 0 0}
+ .card,.step,.decide li,details,tr,.tl{break-inside:avoid}
+ .wrap{max-width:none;padding:0}
+ a{color:#000;text-decoration:none}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <div class="eyebrow">DOWHAT · 개발 리뷰 · 2026-12-21</div>
+  <h1>아시아매니징 모바일 체크인</h1>
+  <p>손님이 <b>알림톡 링크로 체크인</b>하면 객실이 자동 배정되고 <b>도어락 핀번호</b>가 나와요. 프론트에 들르지 않고 방으로 갑니다.</p>
+ </div>
+</header>
+
+<nav class="sticky"><div class="wrap">
+ <a href="#s1">한눈에</a><a href="#s2">손님 흐름</a><a href="#s4">누가 뭘 하나</a><a href="#s5">일정</a><a href="#s6">정할 것</a><a href="#s7">하버시티 선례</a><a href="#s8">자세히 보기</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section id="s1">
+ <h2><span class="n">01</span>한눈에</h2>
+ <p class="lead">Task #1157(명동) · #1158(제주) · 요청 성병권 대표님 · 상태 시작 전</p>
+ <div class="big">
+  <div class="card"><div class="k">무엇을</div><div class="v">오로라 모바일 체크인·체크아웃<br>+ 핀번호 키 + 고객 웹</div><div class="d">오로라 = 두왓의 호텔 플랫폼. 한국어·영어</div></div>
+  <div class="card"><div class="k">어디에</div><div class="v">미드시티 명동 먼저<br>→ 제주항공우주호텔</div><div class="d">명동 도어락 147개 · 제주 110실</div></div>
+  <div class="card"><div class="k">언제</div><div class="v">12/28 도어락 수령<br>1/15 마감</div><div class="d">제주는 '1/22 배포·교육' 메모와 엇갈려 확인 중</div></div>
+  <div class="card"><div class="k">누가</div><div class="v">PM 안효승<br>FE·BE 재배정 필요</div><div class="d">시트엔 M(설치형 앱)만 있어요. 일은 웹·서버 쪽</div></div>
+  <div class="card hot"><div class="k">새로 만드는 것</div><div class="v">4개</div><div class="d">산하 윙스 연동 · 크리스텍 핀 · 컨시어지 버튼 · 홈 핀 카드</div></div>
+  <div class="card go"><div class="k">직접 눌러 보기</div><div class="v">프로토타입</div><div class="d">오로라 스타일 목업이에요. 실제 화면은 아닙니다</div><a class="btn" href="https://aiden-pm.github.io/mci-proto-2ab8a7/" target="_blank" rel="noopener">프로토타입 열기</a></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h3>오로라 호텔 만들어 둠 <small style="color:var(--mut);font-weight:400">2026-12-21 · 최고관리자 콘솔 · 회사 아시아매니징(ASIA_MANAGING)</small></h3>
+  <div class="tw"><table>
+   <thead><tr><th style="width:120px"></th><th>미드시티 명동</th><th>제주항공우주호텔</th></tr></thead>
+   <tbody>
+    <tr><td>호텔명 · 코드</td><td>호텔 미드시티 명동 · <code>MIDCITY_MYEONGDONG</code></td><td>제주 항공우주 호텔 · <code>JEJU_AEROSPACE</code></td></tr>
+    <tr><td>고객 웹</td><td><a href="https://guest.aurora-ax.com/MIDCITY_MYEONGDONG" target="_blank" rel="noopener">guest.aurora-ax.com/MIDCITY_MYEONGDONG</a><br><small>= midcity.aurora-ax.com</small></td><td><a href="https://guest.aurora-ax.com/JEJU_AEROSPACE" target="_blank" rel="noopener">guest.aurora-ax.com/JEJU_AEROSPACE</a><br><small>= aerospacehoteljeju.aurora-ax.com</small></td></tr>
+    <tr><td>어드민</td><td colspan="2"><a href="https://admin.auroraos.kr" target="_blank" rel="noopener">admin.auroraos.kr</a> · 명동 관리자 셋업 링크 발송(PM 안효승, 12/28까지). 제주는 명동 가입 뒤 진행</td></tr>
+    <tr><td>언어 · 시간</td><td>한국어·영어 · 체크인 15:00 · 체크아웃 12:00 (호텔 약관)</td><td>한국어·영어 · 체크인 15:00 · 체크아웃 11:00</td></tr>
+    <tr><td>객실</td><td>147실 (등록 0)</td><td>110실 (등록 0)</td></tr>
+    <tr><td>구독 모듈</td><td colspan="2">Static · DX-02 셀프 체크인/아웃 · DX-07 SGS(인룸어드민·오더 허브)</td></tr>
+    <tr><td>개통 단계</td><td colspan="2">계약완료 (세팅 전). 라이브 전환은 QA 뒤</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <div class="out"><b>안 하는 것</b> · 오더(룸서비스·서비스 요청) · 차량 등록 · 결제 · 엘리베이터 제어 연동 · 전원키 제작(호텔 몫)</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+ <h2><span class="n">02</span>손님 흐름</h2>
+ <p class="lead">번호를 누르면 프로토타입의 그 화면이 열려요.</p>
+ <div class="legend">
+  <span><i class="dot ok"></i>설정으로 됨</span>
+  <span><i class="dot chk"></i>확인 필요 (dev에서 봐야 함)</span>
+  <span><i class="dot dev"></i>개발 필요</span>
+ </div>
+ <div class="rowlab">체크인</div>
+ <div class="steps" id="ci"></div>
+ <div class="rowlab">체크아웃</div>
+ <div class="steps" id="co"></div>
+
+ <div class="card" style="margin-top:16px">
+  <h3>시스템 연결 <small style="font-weight:500;color:var(--mut)">· 빨간 칸이 새로 붙이는 곳</small></h3>
+  <div class="sysd">
+   <div class="node">손님 휴대폰 · 고객 웹<small>FE(웹 화면)</small></div>
+   <div class="arr">↔</div>
+   <div class="node core">오로라 서버<small>BE(서버·연동)</small></div>
+   <div class="arr">↔</div>
+   <div class="ext">
+    <div class="node new">산하 윙스 PMS<small>호텔 예약 시스템 · 예약 조회·배정·체크인·잔액·체크아웃</small></div>
+    <div class="node new">크리스텍 도어락<small>핀번호 발급·만료</small></div>
+    <div class="node">카카오 알림톡<small>체크인·체크아웃 안내 2종</small></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 -->
+
+
+<!-- 4 -->
+<section id="s4">
+ <h2><span class="n">03</span>누가 뭘 하나</h2>
+ <p class="lead">명동 기준이에요. 제주는 같은 구성으로 등록만 하고 현장 테스트를 다시 합니다.</p>
+ <div class="grid3">
+  <div class="card who">
+   <h3><span class="tag fe">FE</span>웹 화면 <small>담당 미정</small></h3>
+   <ul>
+    <li>명동 고객 웹 열기 (로고·한/영)</li>
+    <li>알림톡 링크 → 예약 찾기 바로 진입</li>
+    <li>완료 화면에 컨시어지 버튼 추가</li>
+    <li>홈 핀번호 카드 (결정되면)</li>
+   </ul>
+  </div>
+  <div class="card who">
+   <h3><span class="tag be">BE</span>서버·연동 <small>담당 미정</small></h3>
+   <ul>
+    <li>산하 윙스 PMS 연결 (5개 동작)</li>
+    <li>크리스텍 핀 발급·만료 신규 개발</li>
+    <li>발급한 핀을 어드민에 표시</li>
+    <li>알림톡 2종 연결</li>
+   </ul>
+  </div>
+  <div class="card who">
+   <h3><span class="tag pm">PM</span>세팅·조율 <small>안효승</small></h3>
+   <ul>
+    <li>고객사 체크리스트 보내고 회신 받기</li>
+    <li>어드민 설정 (시간·배정·약관·알림)</li>
+    <li>호텔 콘텐츠 넣기, 오더 메뉴 숨기기</li>
+    <li>QA 일정 (실제 객실 포함)</li>
+    <li>호텔 담당자 교육</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+ <h2><span class="n">04</span>일정</h2>
+ <p class="lead">정해진 날짜는 두 개뿐이에요. 나머지는 담당 배정과 체크리스트 회신 뒤에 잡습니다.</p>
+ <div class="tl">
+  <div><i>1</i>체크리스트 전달</div>
+  <div class="gate"><i>2</i>도어락 수령<small>12/28 (월)</small></div>
+  <div><i>3</i>연동 개발</div>
+  <div><i>4</i>dev·스테이징<br>끝까지 테스트 (한/영)</div>
+  <div class="gate"><i>5</i>실제 객실<br>도어락 QA</div>
+  <div><i>6</i>호텔 교육</div>
+  <div class="gate"><i>7</i>명동 오픈<small>~1/15</small></div>
+  <div><i>8</i>제주 등록·오픈</div>
+ </div>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+ <h2><span class="n">05</span>정할 것</h2>
+ <p class="lead">이 답이 나와야 일이 시작돼요.</p>
+ <ol class="decide">
+  <li><span class="q">FE·BE 담당 배정<small>가장 먼저. 지금은 시작할 사람이 없음</small></span><span class="tag ceo">대표님</span></li>
+  <li><span class="q">PASS 본인인증을 끌지<small>켜면 체크인에 단계가 하나 늘어남</small></span><span class="tag ceo">대표님</span></li>
+  <li><span class="q">하버시티 산하 연동 코드를 쓸 수 있는지<small>안 되면 산하 윙스 연동이 신규 개발</small></span><span class="tag be">BE</span></li>
+  <li><span class="q">크리스텍 핀 발급 방식·연동 문서<small>엘리베이터 핀·층 제한도 함께</small></span><span class="tag ct">크리스텍</span></li>
+  <li><span class="q">홈 '내 객실·핀번호' 카드를 만들지 뺄지</span><span class="tag ceo">대표님</span></li>
+  <li><span class="q">키오스크 QR 카드키를 범위에서 뺄지<small>호텔이 전원키를 따로 만들기로 해 빠질 가능성 높음</small></span><span class="tag ceo">대표님</span><span class="tag ht">호텔</span></li>
+  <li><span class="q">제주 기준일: 1/15인지 1/22인지</span><span class="tag ceo">대표님</span></li>
+ </ol>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+ <h2><span class="n">06</span>참고: 하버시티 선례</h2>
+ <p class="lead">거의 같은 일을 이미 한 번 했어요.</p>
+ <div class="card ref">
+  <div><b class="k">누가 · 언제</b>부산 하버시티 마티에 · 2026년 3~4월<br>FE 조다한 · BE 유희찬</div>
+  <div><b class="k">무엇을</b>모바일 체크인(본인인증, QR+핀 키) · 셀프 체크아웃(잔액 분기) · 차량 등록 · 산하 PMS(Cloud) · 알림톡</div>
+  <div><b class="k">명동과 다른 점</b>도어락이 TTLOCK → <b>크리스텍</b><br>차량 등록 → <b>제외</b><br>나머지 흐름은 거의 같음</div>
+ </div>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+ <h2><span class="n">07</span>자세히 보기</h2>
+ <p class="lead">필요한 것만 펼쳐 보세요.</p>
+ <div class="manual"><b>단계별 상세는 세팅 매뉴얼에 있어요.</b> 22개 항목 판정과 어드민 설정 값이 들어 있습니다.<br>
+  SharePoint Task 41 폴더 · <code>아시아매니징_모바일체크인_오로라세팅매뉴얼_20261221.html</code></div>
+ <div class="tools"><button class="tbtn" id="toggleAll" type="button">모두 펼치기</button></div>
+
+ <details>
+  <summary>범위: 포함 · 제외 · 빠질 수 있는 것</summary>
+  <div class="db">
+   <h4>포함</h4>
+   <ul class="plain">
+    <li>모바일 체크인·체크아웃 (오로라 고객 웹)</li>
+    <li>산하 윙스 PMS: 예약 조회, 객실 자동 배정, 체크인 반영, 잔액 조회, 체크아웃 반영</li>
+    <li>크리스텍 핀번호 발급·만료, 어드민 '도어 키 관리' 표시</li>
+    <li>알림톡 2종: 당일 체크인 안내, 체크아웃 안내</li>
+    <li>고객 웹 홈(컨시어지): 호텔 정보·부대시설·디렉토리. 한국어·영어</li>
+   </ul>
+   <h4>제외</h4>
+   <ul class="plain">
+    <li>오더(서비스 요청·룸서비스): 홈 메뉴에서 숨김. 업셀링 계약이 되면 메뉴만 다시 켬</li>
+    <li>차량 등록 (주차 연동 없음), 결제 단계</li>
+    <li>엘리베이터 제어 연동. 손님이 핀번호를 직접 누름</li>
+    <li>객실 전원키 제작·비치는 호텔 몫</li>
+   </ul>
+   <h4>빠질 수 있는 것</h4>
+   <ul class="plain">
+    <li>키오스크 QR 카드키. 남으면 산하 키오스크 연동을 추가</li>
+    <li>호텔 요청으로 커스터마이징이 생기면 범위와 일정을 다시 맞춤</li>
+   </ul>
+  </div>
+ </details>
+
+ <details>
+  <summary>연동 상세 <small>산하 윙스 · 크리스텍 · 알림톡</small></summary>
+  <div class="db">
+   <h4>산하 윙스 PMS (호텔 예약 시스템)</h4>
+   <ul class="plain">
+    <li>필요한 동작: 예약 조회, 자동 배정, 체크인 반영, 잔액 조회, 체크아웃 반영, 알림톡 대상 조회</li>
+    <li>오로라 설계 문서(CO-14)에는 Wings가 연동 대상 밖으로 적혀 있음. 하버시티(#439·#492)는 산하 PMS(Cloud) 연동을 했음 → 그 코드를 쓸 수 있는지 BE 확인</li>
+    <li>받을 것: Cloud인지 Onpromise(호텔 내 설치형)인지, 호텔별 접속·API 정보(담당자 통해), 테스트 예약 방법</li>
+    <li>Onpromise면 호텔 내부망 접속 준비가 더 들 수 있음 (추정)</li>
+    <li>#1153 부킹엔진은 산하 BE4 API 사용. 접속 정보가 같은지는 모름</li>
+   </ul>
+   <h4>크리스텍 도어락</h4>
+   <ul class="plain">
+    <li>필요한 동작: 체크인 완료 때 핀 발급(객실·사용 기간), 체크아웃 때 만료, 어드민에 발급 내역 표시</li>
+    <li>도어락 실물 2026-12-28(월) 수령 예정. 핀 연동 개발·테스트에 사용</li>
+    <li>연동 문서(DB 연동 등)는 현승민 기술영업 과장이 보내 주기로 함</li>
+    <li>받을 것: 핀 발급 방식(누가 번호를 정하는지), 객실↔도어락 ID 매핑표, 엘리베이터 핀·층 제한, 층별 설치 진행</li>
+    <li>'DB 연동'이면 API가 아니라 크리스텍 DB에 직접 쓰는 방식일 수 있음 (추정)</li>
+    <li>예전 크리스텍 모바일키 SDK(#351)는 NDA 뒤에만 지원. 이번에도 필요한지 확인</li>
+    <li>핀 발급 실패 때 화면 처리 필요. 선례(#431)는 완료 화면은 띄우고 핀만 에러 안내</li>
+    <li>객실 변경·연박 연장·조기 체크아웃 때 핀 처리 확인 필요</li>
+   </ul>
+   <h4>카카오 알림톡</h4>
+   <ul class="plain">
+    <li>템플릿 2종(당일 체크인 안내, 체크아웃 안내), 호텔별 발신 프로필</li>
+    <li>템플릿 승인에 시간이 걸림. 문구를 일찍 정함. 호텔명이 들어가면 호텔마다 따로 등록할 수 있음</li>
+    <li>비용 처리: 이 건인지 #1153(CRS 계약에 알림톡·문자·이메일 포함)인지 대표님 확인</li>
+    <li>영어 손님용 문구, 휴대폰 번호 없는 예약의 진입 방법(QR 등) 확인 필요</li>
+   </ul>
+   <h4>오로라 표준과 맞춰 볼 점</h4>
+   <ul class="plain">
+    <li>표준은 웹 PASS 본인인증 필수. 설정으로 끌 수 있음 → 대표님 결정</li>
+    <li>표준은 보증카드 등록을 항상 제공. 이 건은 결제 단계를 안 씀 → 화면에 나오는지 dev 확인</li>
+    <li>표준 예약 조회는 성 + (예약번호 또는 휴대폰 번호)</li>
+    <li>배정 가능 객실 상태: 표준은 IP(점검 완료). 어드민엔 CL(청소 완료)/IP 선택이 있음</li>
+   </ul>
+  </div>
+ </details>
+
+ <details>
+  <summary>고객사 체크리스트 <small>아시아매니징·크리스텍에 보낼 21개 · 모두 전달 예정</small></summary>
+  <div class="db">
+   <p style="margin:6px 0 8px;color:var(--mut)">두 호텔 분을 한 번에 보내요. 접속 정보는 문서에 적지 않고 담당자를 통해 받습니다.</p>
+   <div class="tw"><table>
+    <thead><tr><th style="width:34px">No</th><th style="width:190px">항목</th><th>받을 내용</th><th style="width:110px">답할 곳</th><th style="width:80px">쓰는 곳</th></tr></thead>
+    <tbody>
+     <tr class="grp"><td colspan="5">운영 정책</td></tr>
+     <tr><td>1</td><td>체크인·체크아웃 시간</td><td>오로라에는 명동 15:00 / 12:00(호텔 약관), 제주 15:00 / 11:00으로 넣어 둠. 호텔 확인 필요</td><td><span class="tag ht">호텔</span></td><td>PM</td></tr>
+     <tr><td>2</td><td>배정 가능 객실 상태</td><td>청소 완료(CL)만으로 배정할지, 점검 완료(IP)까지 볼지. 뺄 객실·룸타입</td><td><span class="tag ht">호텔</span></td><td>PM·BE</td></tr>
+     <tr><td>3</td><td>약관</td><td>이용 약관, 개인정보 동의 문안 (한국어·영어)</td><td><span class="tag ht">호텔</span></td><td>PM</td></tr>
+     <tr><td>4</td><td>잔액이 있을 때</td><td>프론트 안내로 끝낼지. 프론트 운영 시간과 안내 문구</td><td><span class="tag ht">호텔</span></td><td>PM</td></tr>
+     <tr><td>5</td><td>본인 확인·예외 손님</td><td>본인 확인 단계를 둘지. 미성년자·단체·조기 체크인·객실 변경 처리</td><td><span class="tag ht">호텔</span></td><td>PM</td></tr>
+     <tr><td>6</td><td>호텔 담당자</td><td>오픈·교육·장애 때 연락할 운영 담당자 (호텔별)</td><td><span class="tag ht">호텔</span></td><td>PM</td></tr>
+     <tr class="grp"><td colspan="5">PMS (산하 윙스)</td></tr>
+     <tr><td>7</td><td>윙스 형태</td><td>Cloud인지 Onpromise인지 (호텔별)</td><td><span class="tag ht">호텔</span></td><td>BE</td></tr>
+     <tr><td>8</td><td>접속·API 정보</td><td>호텔 코드, 연동 계정 등. 산하에 연동 신청이 필요한지</td><td><span class="tag ht">호텔</span> 산하</td><td>BE</td></tr>
+     <tr><td>9</td><td>테스트 예약</td><td>넣고 지울 방법, 테스트에 쓸 객실</td><td><span class="tag ht">호텔</span></td><td>BE·PM</td></tr>
+     <tr><td>10</td><td>객실·룸타입 목록</td><td>객실 번호, 층, 룸타입 (PMS 기준)</td><td><span class="tag ht">호텔</span></td><td>BE</td></tr>
+     <tr class="grp"><td colspan="5">크리스텍 도어락</td></tr>
+     <tr><td>11</td><td>연동 문서·DB 연동</td><td>연동 방식 문서, 서버 위치, 접속 경로</td><td><span class="tag ct">크리스텍</span></td><td>BE</td></tr>
+     <tr><td>12</td><td>객실 ↔ 도어락 매핑</td><td>객실 번호별 도어락 ID. 명동 147개, 제주 110실</td><td><span class="tag ct">크리스텍</span> <span class="tag ht">호텔</span></td><td>BE</td></tr>
+     <tr><td>13</td><td>핀 방식</td><td>자릿수, 발급 주체, 사용 기간, 만료 방법, 한 객실 여러 핀 가능 여부</td><td><span class="tag ct">크리스텍</span></td><td>BE</td></tr>
+     <tr><td>14</td><td>엘리베이터 층 제한</td><td>엘리베이터 핀이 객실 핀과 같은지, 해당 층만 열리는지</td><td><span class="tag ct">크리스텍</span></td><td>BE·PM</td></tr>
+     <tr><td>15</td><td>설치 일정</td><td>층별 진행 상황, 완료일(12월 말 예정), 테스트 가능한 객실·날짜</td><td><span class="tag ct">크리스텍</span></td><td>PM</td></tr>
+     <tr class="grp"><td colspan="5">알림톡</td></tr>
+     <tr><td>16</td><td>카카오 발신 프로필</td><td>호텔별 카카오 비즈니스 채널과 발신 프로필. 없으면 개설</td><td><span class="tag ht">호텔</span></td><td>BE</td></tr>
+     <tr><td>17</td><td>템플릿 승인</td><td>체크인·체크아웃 안내 문구 확인, 발송 시각</td><td><span class="tag ht">호텔</span></td><td>PM·BE</td></tr>
+     <tr class="grp"><td colspan="5">콘텐츠 · 전원키</td></tr>
+     <tr><td>18</td><td>호텔 정보·부대시설·디렉토리</td><td>한국어·영어. 공개된 관광지·맛집 정보는 두왓이 채울 수 있음</td><td><span class="tag ht">호텔</span></td><td>PM</td></tr>
+     <tr><td>19</td><td>로고·이미지</td><td>로고 원본, 대표 이미지, 부대시설 사진</td><td><span class="tag ht">호텔</span></td><td>FE·PM</td></tr>
+     <tr><td>20</td><td>전원키 제작·비치</td><td>호텔이 만들어 객실에 두는지, 비치 위치 (완료 화면 문구에 씀)</td><td><span class="tag ht">호텔</span></td><td>PM</td></tr>
+     <tr><td>21</td><td>키오스크 QR 카드키</td><td>키오스크에서 카드키를 받는 흐름을 쓸지</td><td><span class="tag ht">호텔</span> <span class="tag ceo">대표님</span></td><td>BE</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </details>
+
+ <details>
+  <summary>그 밖의 미결 사항 <small>'정할 것' 7개 외</small></summary>
+  <div class="db">
+   <div class="tw"><table>
+    <thead><tr><th>질문</th><th>지금 아는 것</th><th style="width:120px">답할 곳</th></tr></thead>
+    <tbody>
+     <tr><td>알림톡 비용은 이 건인가 #1153인가</td><td>#1153 계약 범위에 알림톡·문자·이메일이 있음</td><td><span class="tag ceo">대표님</span></td></tr>
+     <tr><td>모바일 체크인 계약 범위</td><td>계약서가 노션·SharePoint에 없음. 대표님이 일부 페이지를 보내 주기로 함</td><td><span class="tag ceo">대표님</span></td></tr>
+     <tr><td>윙스는 Cloud인가 Onpromise인가</td><td>호텔별로 모름</td><td><span class="tag ht">호텔</span></td></tr>
+     <tr><td>제주 체크인·체크아웃 시간</td><td>명동 15:00 / 12:00(호텔 약관), 제주 15:00 / 11:00으로 넣어 둠. 호텔 확인 필요</td><td><span class="tag ht">호텔</span></td></tr>
+     <tr><td>크리스텍에 NDA가 필요한가</td><td>예전 모바일키 SDK는 NDA 접수 뒤에만 지원</td><td><span class="tag ct">크리스텍</span> <span class="tag ceo">대표님</span></td></tr>
+     <tr><td>dev에서 못 본 화면을 누가 언제 확인하나</td><td>예약 찾기 다음(본인 확인~완료·핀), 체크아웃 진행, 알림톡 링크 진입</td><td>PM · 개발</td></tr>
+     <tr><td>보증카드 등록 단계를 끌 수 있나</td><td>오로라 표준은 항상 제공. 설정 카드엔 없음</td><td>개발</td></tr>
+     <tr><td>크리스텍 문서가 오기 전에 할 일</td><td>핀 발급부를 가짜 응답으로 두고 나머지 흐름을 먼저 갈지</td><td><span class="tag be">BE</span></td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </details>
+
+ <details>
+  <summary>리스크와 대응 <small>10개</small></summary>
+  <div class="db">
+   <div class="tw"><table>
+    <thead><tr><th style="width:36%">리스크</th><th>대응</th></tr></thead>
+    <tbody>
+     <tr><td>크리스텍 연동 문서가 늦게 온다</td><td>12/28 전에 문서·핀 방식을 요청. 그동안 핀 발급부는 가짜 응답으로 두고 나머지를 먼저 끝냄</td></tr>
+     <tr><td>도어락 설치가 12월 말을 넘긴다</td><td>층별 진행을 먼저 묻고, 설치가 끝난 층 객실로 먼저 테스트</td></tr>
+     <tr><td>호텔에 IT팀이 없다</td><td>내부 테스트를 충분히 한 뒤 넘김. 교육 때 자주 나올 상황(핀 안 열림, 예약 못 찾음, 잔액 있음)을 따로 설명</td></tr>
+     <tr><td>알림톡 템플릿 승인이 늦다</td><td>체크리스트 회신 직후 발신 프로필·템플릿부터 신청. 기다리는 동안 링크 직접 진입으로 테스트</td></tr>
+     <tr><td>'설정으로 됨'이 실제로는 개발이다</td><td>담당이 정해지면 첫 일로 테스트 예약을 끝까지 진행. 빠진 것을 목록으로 만들고 일정을 다시 봄</td></tr>
+     <tr><td>담당 재배정이 늦다</td><td>남은 기간이 4주가 안 됨. 이 리뷰에서 정함</td></tr>
+     <tr><td>윙스가 Onpromise다</td><td>체크리스트 7번으로 먼저 확인</td></tr>
+     <tr><td>핀 발급은 실패했는데 PMS는 체크인 됐다</td><td>실패 때 화면 안내(프론트 방문)와 재발급 방법을 정함. 어드민 재발급 가능 여부 확인</td></tr>
+     <tr><td>체크아웃 뒤에도 핀이 살아 있다</td><td>만료를 QA 필수 항목으로. 프론트에서 체크아웃한 경우도 확인</td></tr>
+     <tr><td>연말·연초라 회신이 느리다</td><td>체크리스트를 이번 주에 보내고 회신 기한을 적음</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </details>
+
+ <details>
+  <summary>QA 체크리스트 <small>스테이징 12 · 현장 6</small></summary>
+  <div class="db">
+   <h4>스테이징 (한국어·영어 각각)</h4>
+   <ul class="plain">
+    <li>알림톡 링크로 들어가면 예약 찾기가 바로 열린다</li>
+    <li>예약 조회: 맞는 예약, 없는 예약, 날짜가 다른 예약, 이미 체크인한 예약</li>
+    <li>차량 등록·결제 단계가 나오지 않는다</li>
+    <li>약관 필수 항목을 동의하지 않으면 넘어가지 않는다</li>
+    <li>객실이 자동 배정되고 PMS에 체크인이 남는다</li>
+    <li>배정할 객실이 없을 때 안내가 나온다</li>
+    <li>완료 화면에 객실·핀·사용 기간·전원키 안내가 보인다</li>
+    <li>'컨시어지 바로가기'로 고객 웹 홈에 간다. 오더 메뉴가 없다</li>
+    <li>어드민 '도어 키 관리'에 발급 내역이 보인다</li>
+    <li>체크아웃, 잔액 없음 → PMS 체크아웃 + 핀 만료</li>
+    <li>체크아웃, 잔액 있음 → 프론트 안내, 핀은 유지</li>
+    <li>체크인 가능 시간 밖에 들어오면 안내가 나온다</li>
+   </ul>
+   <h4>현장 (명동, 제주 각각)</h4>
+   <ul class="plain">
+    <li>실제 휴대폰으로 알림톡 2종을 받고 링크가 열린다</li>
+    <li>핀으로 엘리베이터와 객실 문이 열린다</li>
+    <li>다른 객실 문은 열리지 않는다</li>
+    <li>체크아웃 뒤에는 열리지 않는다</li>
+    <li>전원키가 객실에 있고 안내 문구와 위치가 맞다</li>
+    <li>층·동이 다른 객실 몇 곳에서 되풀이한다</li>
+   </ul>
+  </div>
+ </details>
+
+ <details>
+  <summary>제주(#1158)에서 달라지는 것</summary>
+  <div class="db">
+   <ul class="plain">
+    <li>크리스텍 연동은 명동에서 한 번 만들고, 제주는 도어락·객실만 등록</li>
+    <li>호텔마다 다른 것: 프로퍼티, 윙스 접속, 도어락·객실 매핑, 카카오 발신 프로필, 콘텐츠, 체크인·체크아웃 시간</li>
+    <li>dev 화면 확인은 명동에서 먼저 하고, 제주는 같은 동작인지만 봄</li>
+    <li>제주 객실에서 도어락 현장 테스트를 다시 함</li>
+   </ul>
+  </div>
+ </details>
+
+ <details>
+  <summary>그 밖의 선례 (KMS 위키)</summary>
+  <div class="db">
+   <ul class="plain">
+    <li>#439 하버시티 모바일 체크인: 알림톡, 산하 PMS 예약 조회·체크인, 완료 때 키 자동 발급</li>
+    <li>#492 하버시티 웹 QR·체크아웃: 잔액 없으면 체크아웃, 있으면 프론트 안내</li>
+    <li>#535 하버시티 완료 화면 '객실 서비스' 버튼: 이번 컨시어지 버튼과 같은 일</li>
+    <li>#431 스카이베이 핀코드: 업체 API가 죽어도 완료 화면은 뜨고 핀만 에러 안내</li>
+    <li>#442 체스터톤스 경주: 산하 PMS와 도어락을 프로퍼티 추가 방식으로 연결. 크리스텍을 통해 티티락을 붙임</li>
+    <li>이 선례들이 지금의 오로라 코드인지는 KMS만으로 알 수 없어요. BE 확인 필요</li>
+   </ul>
+  </div>
+ </details>
+</section>
+
+<footer>
+ 출처: Task 초안 #1157·#1158, 2026-12-18 대표님 설명 정리, 오로라 세팅 매뉴얼(12/21), KMS 위키.
+ FE = 웹 화면 · BE = 서버·연동 · M = 설치형 앱 · PMS = 호텔 예약 시스템 · dev = 개발용 테스트 서버.
+</footer>
+</main>
+
+<script>
+(function(){
+var P='https://aiden-pm.github.io/mci-proto-2ab8a7/#';
+// [번호, 제목, 한 줄, 상태들, 링크들]
+var CI=[
+ [0,'체크인 알림톡','당일, 체크인 링크가 옴',['chk'],[['0,ko,0','화면 보기']]],
+ [1,'예약 찾기','예약번호 + 성 입력',['ok','chk'],[['1,ko,0','화면 보기']]],
+ [2,'예약 확인','기간·객실·인원 확인',['chk'],[['2,ko,0','화면 보기']]],
+ [3,'약관 동의','동의하고 체크인',['ok'],[['3,ko,0','화면 보기']]],
+ [4,'객실 배정 · 핀 발급','자동 배정 뒤 핀번호 생성',['dev','chk'],[['4,ko,0','화면 보기']]],
+ [5,'완료 · 핀번호','객실·핀·컨시어지 버튼',['ok','dev'],[['5,ko,0','화면 보기']]],
+ [6,'고객 웹 홈','호텔 안내, 핀 다시 보기',['ok','dev'],[['6,ko,0','화면 보기']]]
+];
+var CO=[
+ [7,'체크아웃 알림톡','당일, 체크아웃 링크가 옴',['chk'],[['7,ko,0','화면 보기']]],
+ [8,'셀프 체크아웃','잔액이 있는지 조회',['chk'],[['8,ko,0','화면 보기']]],
+ [9,'완료 / 프론트 안내','잔액 없으면 완료·핀 만료, 있으면 프론트로',['chk','dev'],[['9,ko,0','잔액 없음'],['9,ko,1','잔액 있음']]]
+];
+function render(a){return a.map(function(s){
+ return '<div class="step'+(s[3].indexOf('dev')>-1?' hasdev':'')+'"><div class="no"><b>'+s[0]+'</b>'+s[3].map(function(k){return '<i class="dot '+k+'"></i>'}).join('')+'</div><div class="t">'+s[1]+'</div><div class="x">'+s[2]+'</div><div>'+s[4].map(function(l){return '<a href="'+P+l[0]+'" target="_blank" rel="noopener">'+l[1]+' ›</a>'}).join(' &nbsp;')+'</div></div>';
+}).join('')}
+document.getElementById('ci').innerHTML=render(CI);
+document.getElementById('co').innerHTML=render(CO);
+
+var ds=document.querySelectorAll('details'),btn=document.getElementById('toggleAll'),open=false;
+function setAll(v){ds.forEach(function(d){d.open=v});open=v;btn.textContent=v?'모두 접기':'모두 펼치기'}
+btn.addEventListener('click',function(){setAll(!open)});
+window.addEventListener('beforeprint',function(){setAll(true)});
+if(location.hash==='#all')setAll(true);
+})();
+</script>
+</body>
+</html>
